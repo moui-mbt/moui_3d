@@ -1,0 +1,149 @@
+name: MoUI 3D CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: moui-3d-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+# Hosted runners provide behavior evidence only. GPU presentation evidence is a
+# matching-host concern and is not part of this blocking matrix.
+
+jobs:
+  native:
+    name: ${{ matrix.os }} native
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install native Linux dependencies
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential pkg-config unzip curl ca-certificates \
+            libglib2.0-dev libwayland-dev libwayland-bin wayland-protocols \
+            zlib1g-dev libx11-dev libxext-dev libxrandr-dev \
+            libfontconfig1-dev libfreetype-dev libharfbuzz-dev \
+            ninja-build clang
+
+      - name: Set up MoonBit
+        shell: bash
+        run: bash scripts/install-moonbit.sh
+
+      - name: Cache MoonBit and dependencies
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.moon
+            .mooncakes
+          key: ${{ runner.os }}-moui-3d-moon-${{ hashFiles('.moonbit-toolchain', 'moon.work', '**/moon.mod') }}
+          restore-keys: |
+            ${{ runner.os }}-moui-3d-moon-
+
+      - name: Update MoonBit registry
+        shell: bash
+        run: sh scripts/ci-moon-update.sh
+
+      - name: Check the workspace
+        shell: bash
+        run: moon check --target native
+
+      - name: Test moui_3d
+        shell: bash
+        run: moon test moui_3d --target native
+
+      - name: Test moui_3d_physics
+        shell: bash
+        run: moon test moui_3d_physics --target native
+
+      # The Rapier adapter is native-only.
+      - name: Test moui_3d_physics_rapier
+        shell: bash
+        run: moon test moui_3d_physics_rapier --target native
+
+      - name: Test moui_3d_xr
+        shell: bash
+        run: moon test moui_3d_xr --target native
+
+      - name: Test the three_d_viewer app package
+        shell: bash
+        run: moon test examples/three_d_viewer/app --target native
+
+      # moui_3d/backend/macos is macOS-only (AppKit/QuartzCore). The workspace
+      # check type-checks it; a native test would only link on macOS.
+      - name: Check formatting
+        if: runner.os == 'Linux'
+        shell: bash
+        run: moon fmt --check
+
+  wasm:
+    name: wasm-gc
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up MoonBit
+        shell: bash
+        run: bash scripts/install-moonbit.sh
+
+      - name: Cache MoonBit and dependencies
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.moon
+            .mooncakes
+          key: ${{ runner.os }}-moui-3d-wasm-moon-${{ hashFiles('.moonbit-toolchain', 'moon.work', '**/moon.mod') }}
+          restore-keys: |
+            ${{ runner.os }}-moui-3d-wasm-moon-
+
+      - name: Update MoonBit registry
+        shell: bash
+        run: sh scripts/ci-moon-update.sh
+
+      - name: Check the workspace
+        shell: bash
+        run: moon check --target wasm-gc
+
+      - name: Test moui_3d
+        shell: bash
+        run: moon test moui_3d --target wasm-gc
+
+      - name: Test moui_3d_physics
+        shell: bash
+        run: moon test moui_3d_physics --target wasm-gc
+
+      - name: Test moui_3d_xr
+        shell: bash
+        run: moon test moui_3d_xr --target wasm-gc
+
+      - name: Test moui_3d_web_renderer
+        shell: bash
+        run: moon test moui_3d_web_renderer --target wasm-gc
+
+      - name: Test the three_d_viewer app package
+        shell: bash
+        run: moon test examples/three_d_viewer/app --target wasm-gc
+
+      # The web_wasm entrypoint is a foreign-library package; checking it
+      # covers the browser composition root without a browser run.
+      - name: Check the three_d_viewer web entrypoint
+        shell: bash
+        run: moon check examples/three_d_viewer/web_wasm --target wasm-gc

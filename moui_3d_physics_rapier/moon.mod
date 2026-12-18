@@ -12,6 +12,8 @@ import {
   "Milky2018/moon_rapier@0.5.2",
 }
 
+repository = "https://github.com/moui-mbt/moui_3d.git"
+
 license = "Apache-2.0"
 
 description = "Rapier 3D backend adapter for MoUI physics"

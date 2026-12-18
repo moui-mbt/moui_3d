@@ -13,7 +13,7 @@ import {
 
 readme = "README.mbt.md"
 
-repository = "https://github.com/wzzc-dev/MoUI.git"
+repository = "https://github.com/moui-mbt/moui_3d.git"
 
 license = "Apache-2.0"
 

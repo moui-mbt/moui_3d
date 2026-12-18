@@ -11,6 +11,8 @@ import {
   "wzzc-dev/moui_3d@0.11.1",
 }
 
+repository = "https://github.com/moui-mbt/moui_3d.git"
+
 license = "Apache-2.0"
 
 keywords = [ "moui", "3d", "webgpu" ]

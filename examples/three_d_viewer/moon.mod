@@ -10,3 +10,5 @@ import {
   "wzzc-dev/moui_3d@0.11.1",
   "wzzc-dev/moui_3d_web_renderer@0.2.2",
 }
+
+repository = "https://github.com/moui-mbt/moui_3d.git"
