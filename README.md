@@ -34,9 +34,9 @@ published.
 Everything resolves from Mooncakes; a clean clone needs no sibling MoUI
 checkout and no path override:
 
-- `wzzc-dev/moui@0.11.1`
+- `wzzc-dev/moui@0.11.3`
 - `wzzc-dev/window@0.5.4-0.2.13`
-- `wzzc-dev/moui_web_renderer@0.11.1` (Web viewer entrypoint)
+- `wzzc-dev/moui_web_renderer@0.11.3` (Web viewer entrypoint)
 - `Milky2018/moon_rapier@0.5.2` (Rapier adapter)
 
 ## Build and test
