@@ -7,7 +7,7 @@ preferred_target = "native"
 supported_targets = "+native+wasm-gc+wasm"
 
 import {
-  "wzzc-dev/moui@0.11.1",
+  "wzzc-dev/moui@0.11.3",
   "wzzc-dev/moui_3d@0.11.1",
 }
 
